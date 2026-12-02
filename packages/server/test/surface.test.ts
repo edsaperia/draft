@@ -16,6 +16,7 @@ import { FilePersistence } from '../src/persistence.js';
 import { createDraftServer } from '../src/server.js';
 import type { DraftServer } from '../src/server.js';
 import { SURFACE_NAME, packTar, readTarGz } from '../src/surface.js';
+import { DEMO2_PRESET_FILE, DEMO_PRESET_FILE, presetPath } from '../src/demo-preset.js';
 
 /** The three commits `/healthz` reports (issue #8, F1). */
 interface Health { build: string | null; surface: string | null; booted: string | null }
@@ -124,6 +125,29 @@ describe('the deploy lane\'s surface filter', () => {
                              'design/spec-pass/pass-6.md', 'docs/OPERATING.md', 'SPEC.md']) {
       expect(new RegExp(lines[0]!).test(notServed), notServed).toBe(false);
     }
+  });
+});
+
+/**
+ * **A demo preset takes the full lane** (Ed, 2026-12-02): the host reads
+ * design/demo/*.md from its own disk at boot and at every reset, and the
+ * docs-lane filter skipped every path under design/ — so two preset edits
+ * merged green and never reached docs.vote. The workflow names those paths
+ * HOST_INPUT_ERE; this asserts it is stated once and covers both presets'
+ * own paths as `presetPath` builds them, and nothing the page serves.
+ */
+describe('the deploy lane\'s host inputs', () => {
+  it('count every demo preset as the engine\'s', () => {
+    const yml = readFileSync(join(import.meta.dirname, '..', '..', '..',
+      '.github', 'workflows', 'ci.yml'), 'utf8');
+    const lines = [...yml.matchAll(/^\s*HOST_INPUT_ERE='(.*)'\s*$/gm)].map((m) => m[1]!);
+    expect(lines.length, 'the workflow states HOST_INPUT_ERE exactly once').toBe(1);
+    const re = new RegExp(lines[0]!);
+    for (const f of [DEMO_PRESET_FILE, DEMO2_PRESET_FILE]) {
+      expect(re.test(presetPath('design', f)), f).toBe(true);
+    }
+    expect(re.test('design/session-view.html')).toBe(false);
+    expect(re.test('design/DEMO.md')).toBe(false);
   });
 });
 

@@ -115,8 +115,8 @@ The definitive top 20 films, books, videogames and songs of all time, best first
 
 **F1**
 Replaces: `1. Paddington 2 (2017)`
-With: `1. Paddington (2014)`
-Reason: *The sequel is lovely, but the first one did the hard work. Number one should be the original.*
+With: `1. The Lion King (1994)`
+Reason: *Paddington 2 is a lovely film, but The Lion King made a whole cinema cry at once. That is what a number one is for.*
 Proposer: Priya
 State: contested
 
@@ -162,8 +162,8 @@ State: fresh
 
 **F6**
 Replaces: `14. Jumanji (1995)`
-With: `14. Jumanji: Welcome to the Jungle (2017)`
-Reason: *The remake has The Rock playing a nervous teenager. That should not work, and it does.*
+With: `14. Back to the Future (1985)`
+Reason: *A board game that swallows children is a fine idea for a film. A car that travels through time is a better one.*
 Proposer: Sam
 State: leaning
 
@@ -171,8 +171,8 @@ State: leaning
 
 **F7**
 Replaces: `11. Babe (1995)`
-With: `11. Babe: Pig in the City (1998)`
-Reason: *The sequel is darker, stranger and has a chimpanzee in a waistcoat. Babe was the warm-up.*
+With: `11. Finding Nemo (2003)`
+Reason: *If we must have a talking animal at eleven, have the one that made a generation of children want to set their goldfish free.*
 Proposer: Kai
 State: fresh
 
@@ -187,8 +187,8 @@ State: contested
 
 **F9**
 Replaces: `19. Twister (1996)`
-With: `19. Twisters (2024)`
-Reason: *Same flying cows, better effects, and the plural makes it twice as good.*
+With: `19. The Day After Tomorrow (2004)`
+Reason: *If the weather is going to be the villain, let it freeze New York rather than throw a cow at a car.*
 Proposer: Jules
 State: contested
 
@@ -225,8 +225,8 @@ State: leaning
 
 **B4**
 Replaces: `20. War and Peace — Leo Tolstoy (1869)`
-With: `20. War and Peace — Leo Tolstoy (1869), unfinished`
-Reason: *Nobody here has finished it. Let us at least be honest about that.*
+With: `20. Where's Wally? — Martin Handford (1987)`
+Reason: *Nobody here has finished War and Peace. Everybody here has finished Where's Wally?, some of us more than once.*
 Proposer: Kai
 State: fresh
 
@@ -243,8 +243,8 @@ State: fresh
 
 **B6**
 Replaces: `4. The Hitchhiker's Guide to the Galaxy — Douglas Adams (1979)`
-With: `42. The Hitchhiker's Guide to the Galaxy — Douglas Adams (1979)`
-Reason: *There is only one correct number for this book, and it is not four.*
+With: `4. Good Omens — Terry Pratchett and Neil Gaiman (1990)`
+Reason: *If we are keeping one funny British book about the end of the world, have the one with two authors and twice the jokes.*
 Proposer: Jules
 State: leaning
 
@@ -277,8 +277,8 @@ State: contested
 
 **V3**
 Replaces: `1. Wii Sports (2006)`
-With: `1. Wii Sports (2006), bowling only`
-Reason: *Tennis gave everyone a sore arm and broke one television. Bowling is the masterpiece.*
+With: `1. Minecraft (2011)`
+Reason: *Wii Sports is a game you played for a week one Christmas. Minecraft is the game children are still playing in the next room.*
 Proposer: Jules
 State: contested
 
@@ -295,8 +295,8 @@ State: leaning
 
 **V5**
 Replaces: `13. Snake (1997)`
-With: `13. Snake (1997), on a Nokia 3310`
-Reason: *Snake on anything else is a different game. The phone is the controller, and the controller is indestructible.*
+With: `13. Tamagotchi (1996)`
+Reason: *Snake waited for you to pick up your phone. The Tamagotchi beeped at you in the middle of a maths lesson because it was hungry.*
 Proposer: Kai
 State: fresh
 
@@ -315,8 +315,8 @@ State: fresh
 
 **V7**
 Replaces: `19. Doom (1993)`
-With: `19. Doom (1993), on anything with a screen`
-Reason: *It has been made to run on a calculator, a fridge and a pregnancy test. That alone earns it a place.*
+With: `19. Street Fighter II (1991)`
+Reason: *Doom taught us to run down corridors on our own. Street Fighter taught us to argue with our friends about which buttons make the fireball.*
 Proposer: Priya
 State: leaning
 
@@ -335,8 +335,8 @@ State: fresh
 
 **S2**
 Replaces: `4. Never Gonna Give You Up — Rick Astley (1987)`
-With: `4. Never Gonna Let You Down — Rick Astley (1987)`
-Reason: *Same song, more positive framing.*
+With: `4. All Star — Smash Mouth (1999)`
+Reason: *If we are keeping a song only because the internet turned it into a joke, have the one from Shrek.*
 Proposer: Jules
 State: fresh
 
@@ -360,8 +360,8 @@ State: contested
 
 **S5**
 Replaces: `6. Wonderwall — Oasis (1995)`
-With: `6. Wonderwall — Oasis (1995), not on an acoustic guitar at a party`
-Reason: *The song is fine. The person with the guitar is the problem.*
+With: `6. Don't Look Back in Anger — Oasis (1996)`
+Reason: *Same band, and nobody has ever cornered anybody at a party to play this one on an acoustic guitar.*
 Proposer: Lou
 State: leaning
 
@@ -369,8 +369,8 @@ State: leaning
 
 **S6**
 Replaces: `9. Sweet Caroline — Neil Diamond (1969)`
-With: `9. Sweet Caroline (bah bah bah) — Neil Diamond (1969)`
-Reason: *Nobody has ever sung this without the brass. The list should be accurate.*
+With: `9. Hey Jude — The Beatles (1968)`
+Reason: *If we want a song a whole stadium sings badly together, have the one with four minutes of na-na-na at the end.*
 Proposer: Priya
 State: fresh
 
@@ -390,9 +390,9 @@ State: contested
 
 <!-- @decided -->
 **Decided 1** — videogames, number 4
-As it was: `4. Mario Kart 64 (1996)`
+As it was: `4. FIFA 98 (1997)`
 Adopted: `4. Mario Kart 8 (2014)`
-Reason: *Nobody has played the N64 one in years. The list should have the Mario Kart people actually play.*
+Reason: *A football game from 1997 is nobody's favourite any more. The list should have a game people still argue over on the sofa.*
 Proposer: Sam
 
 **Decided 2** — songs, number 18

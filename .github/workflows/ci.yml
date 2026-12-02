@@ -317,9 +317,18 @@ jobs:
           # **packages/server/test/surface.test.ts asserts the two agree**,
           # by reading this line, so the copy cannot drift from its source.
           SURFACE_ERE='^design/(fonts/)?[A-Za-z0-9][A-Za-z0-9._-]*\.(js|css|html|svg|png|woff2?|txt)$'
+          # **A demo preset is the host's input, not a document** (Ed,
+          # 2026-12-02: two /d/demo2 preset edits merged green and never
+          # reached docs.vote). The host reads design/demo/*.md from its own
+          # disk at boot and at every reset (`Demo.rebuild`), so a push that
+          # changed only a preset took the docs lane and left the live demo on
+          # the old file. Those paths count as the engine's: the full lane.
+          # packages/server/test/surface.test.ts reads this line too.
+          HOST_INPUT_ERE='^design/demo/'
           lane=full
           if changed=$(compare "$hostBase"); then
-            host=$(printf '%s\n' "$changed" | grep -vE '^(design/|docs/|[^/]+\.md$|QUESTIONS\.md$)' || true)
+            host=$( { printf '%s\n' "$changed" | grep -vE '^(design/|docs/|[^/]+\.md$|QUESTIONS\.md$)' || true
+                      printf '%s\n' "$changed" | grep -E "$HOST_INPUT_ERE" || true; } )
             if [ -z "$host" ]; then
               lane=docs
               if pageChanged=$(compare "$pageBase"); then
