@@ -174,7 +174,8 @@ describe('the demo document (DEMO.md Stage 1)', () => {
     expect(h.demo.state).toBe('built');
     expect(b.draft.store.bySlug('demo')!.id).not.toBe(firstId);
     expect(h.documentsQuarantined).toBe(0);
-    expect(h.documents).toBe(1);
+    // the two demos, /d/demo and /d/demo2 (DEMO.md §10), and nothing else
+    expect(h.documents).toBe(2);
   });
 
   it('never shadows a real document that holds the address', async () => {

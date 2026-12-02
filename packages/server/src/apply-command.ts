@@ -50,6 +50,8 @@ export interface CommandHost {
    * a visitor, and nothing it does should keep a phone's seat alive).
    */
   readonly demo?: { doc(): LoadedDoc | null; touch(member: string, nowMs: number): void };
+  /** `/d/demo2`'s visitor clock (DEMO.md §10), the same way. */
+  readonly demo2?: { doc(): LoadedDoc | null; touch(member: string, nowMs: number): void };
 }
 
 export interface ApplyOptions {
@@ -116,6 +118,7 @@ export async function applyCommand(host: CommandHost, doc: LoadedDoc, seat: Comm
   // a demo visitor's act restarts their seat's 30 minutes (DEMO.md D8) — on
   // the demo's current generation alone, since member ids repeat across documents
   if (host.demo !== undefined && host.demo.doc() === doc) host.demo.touch(memberId, nowMs);
+  if (host.demo2 !== undefined && host.demo2.doc() === doc) host.demo2.touch(memberId, nowMs);
   // a bot's place in the reading margin (PRESENCE.md §1.2), set through the
   // table a member's poll writes; the route passes none
   if (opts.place !== undefined) notePlace(doc, memberId, opts.place, nowMs);

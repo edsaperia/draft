@@ -378,6 +378,33 @@ window.DOOR = (function () {
         else { bin.removeAttribute('data-strclear'); bin.setAttribute('data-act', 'bin'); bin.setAttribute('data-until', 'nothing-yours'); }
       }
     });
+    /**
+     * **The join itself** (DEMO.md Stage 3, §10): posts the demo's own join
+     * row — `/api/demo/join` or `/api/demo2/join`, as the payload names it —
+     * and reloads into the seat. 👋's press calls it with its button; on
+     * `/d/demo2` the page calls it at load with none, the QR's link being the
+     * press (Ed, 2026-12-02), and a refusal lands on the 👋 card as ever.
+     */
+    function tryJoin(btn) {
+      if (!LIVEMODE) return;
+      if (btn) btn.disabled = true;
+      const path = (strPayload() || {}).demoJoinPath || '/api/demo/join';
+      const no = (error, status) => {
+        if (btn) btn.disabled = false;
+        if (setDoorErr) setDoorErr('strtry', PAGE_COPY.refused(plainRefusal ? plainRefusal(error) : error));
+        if (showErrLine) showErrLine({ name: 'POST ' + path, args: {}, error, status, at: Date.now() });
+        render();
+      };
+      fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
+        .then((r) => r.json().then((j) => ({ status: r.status, j }), () => ({ status: r.status, j: null })))
+        .then(({ status, j }) => {
+          if (j && j.member) { location.replace('/d/' + LIVESLUG); return; }
+          no((j && j.error) || PAGE_COPY.noAnswer(status), status);
+        })
+        .catch(() => no(PAGE_COPY.noAnswer(0), 0));
+    }
+    // the page's load reaches it here (live.js, `/d/demo2`'s auto-join)
+    window.DOOR.tryJoin = tryJoin;
     document.addEventListener('click', (ev) => {
       // the bin at the door: the address back to empty, and a send un-sent
       if (ev.target.closest('.setupcard [data-strclear]')) {
@@ -390,22 +417,7 @@ window.DOOR = (function () {
       // then reloads into the seat, with `?try=1` dropped from the address
       const tryIt = ev.target.closest('[data-strtry]');
       if (tryIt) {
-        if (!LIVEMODE) return undefined;
-        tryIt.disabled = true;
-        const path = '/api/demo/join';
-        const no = (error, status) => {
-          tryIt.disabled = false;
-          if (setDoorErr) setDoorErr('strtry', PAGE_COPY.refused(plainRefusal ? plainRefusal(error) : error));
-          if (showErrLine) showErrLine({ name: 'POST ' + path, args: {}, error, status, at: Date.now() });
-          render();
-        };
-        fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
-          .then((r) => r.json().then((j) => ({ status: r.status, j }), () => ({ status: r.status, j: null })))
-          .then(({ status, j }) => {
-            if (j && j.member) { location.replace('/d/' + LIVESLUG); return; }
-            no((j && j.error) || PAGE_COPY.noAnswer(status), status);
-          })
-          .catch(() => no(PAGE_COPY.noAnswer(0), 0));
+        tryJoin(tryIt);
         return undefined;
       }
       const send = ev.target.closest('[data-strsend]');

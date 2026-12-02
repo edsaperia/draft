@@ -34,6 +34,8 @@ import type { DemoPreset, PresetEntry, PresetSite } from './demo-preset.js';
 
 /** The demo's address (DEMO.md §0). */
 export const DEMO_SLUG = 'demo';
+/** The second demo's address (DEMO.md §10): no bots, the room's phones alone. */
+export const DEMO2_SLUG = 'demo2';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -119,19 +121,20 @@ function addressOf(name: string, taken: Set<string>): string {
  * document holds the address (Stage 1 criterion 4) before calling this.
  */
 export async function buildDemo(host: DemoHost, preset: DemoPreset,
-  opts: { nowMs?: number; id?: string } = {}): Promise<DemoBuild> {
+  opts: { nowMs?: number; id?: string; slug?: string } = {}): Promise<DemoBuild> {
   const nowMs = opts.nowMs ?? Date.now();
   const built: string[] = [];
   const skipped: string[] = [];
-  if (host.store.slugTaken(DEMO_SLUG)) throw new Error(`the address '${DEMO_SLUG}' is taken`);
+  const slug = opts.slug ?? DEMO_SLUG;
+  if (host.store.slugTaken(slug)) throw new Error(`the address '${slug}' is taken`);
 
   const founder = preset.cast.find((c) => c.founder)!;
   const emails = new Set<string>();
   const t0 = nowMs - PAST;
-  const id = opts.id ?? `d-demo-${randomBytes(3).toString('hex')}`;
+  const id = opts.id ?? `d-${slug}-${randomBytes(3).toString('hex')}`;
   const doc = host.store.createEphemeral(id, {
     title: preset.title,
-    slug: DEMO_SLUG,
+    slug,
     convenor: { id: 'founder', email: addressOf(founder.name, emails), isMember: true },
   }, t0);
   await host.commit(doc, t0);

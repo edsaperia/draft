@@ -79,6 +79,8 @@ export interface RouteContext {
   readonly bootedAtMs: number;
   /** the demo document's host half (design/DEMO.md Stage 1) — off unless `cfg.demo` */
   readonly demo: Demo;
+  /** the second demo document, `/d/demo2` (design/DEMO.md §10): no bots, visitors lapse 2 min after leaving */
+  readonly demo2: Demo;
   /** an https baseUrl: HSTS, the proxy redirect and the cookie's Secure flag */
   readonly httpsOn: boolean;
   /** **mutable** (Q1347): where the page files are served from, and which

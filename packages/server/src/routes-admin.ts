@@ -128,6 +128,8 @@ export const healthTable: Route[] = [
         // the demo document (design/DEMO.md Stage 1): off, built, slug-held
         // or failed, which generation, and when — never who is in it
         demo: ctx.demo.status(),
+        // the second demo document, `/d/demo2` (DEMO.md §10), the same three facts
+        demo2: ctx.demo2.status(),
         // a document whose replay threw at boot (Q1322): it answers 404
         // until its log is repaired, and the count here is the only place
         // an operator sees it without the boot log

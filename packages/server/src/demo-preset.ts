@@ -22,8 +22,13 @@ import { LIMITS } from './commands.js';
 import { emojiFaceOf } from './faces.js';
 
 /** Where the preset lives under the design directory (§2.2: read at every reset). */
-export const presetPath = (designDir: string): string =>
-  join(designDir, 'demo', 'pizzacon-2027.md');
+export const presetPath = (designDir: string, file: string = DEMO_PRESET_FILE): string =>
+  join(designDir, 'demo', file);
+
+/** `/d/demo`'s preset, the PizzaCon programme. */
+export const DEMO_PRESET_FILE = 'pizzacon-2027.md';
+/** `/d/demo2`'s preset (design/DEMO.md §10): the four Top 20 lists. */
+export const DEMO2_PRESET_FILE = 'top-20s.md';
 
 export type PresetState = 'fresh' | 'leaning' | 'contested';
 
