@@ -18,13 +18,22 @@ import { buildDemo, DEMO_SLUG } from './demo-build.js';
 import type { DemoBuild, DemoHost, DemoSeat } from './demo-build.js';
 import { randomBytes } from 'node:crypto';
 import { visitorName } from './demo-names.js';
-import { parsePreset, presetPath } from './demo-preset.js';
+import { DEMO_PRESET_FILE, parsePreset, presetPath } from './demo-preset.js';
 import type { PresetCastMember, PresetError } from './demo-preset.js';
 import { lastTOf } from './history-pen.js';
 import type { LoadedDoc } from './store.js';
 
 /** A visitor's seat lapses this long after its last action (D8; Q1535). */
 export const VISITOR_LAPSE_MS = 30 * 60_000;
+
+/**
+ * **`/d/demo2`'s visitor lapse** (DEMO.md §10; Ed, 2026-12-02: *people who
+ * open the qr should become members immediately but also lapse in 2 mins
+ * when they leave the page*): two minutes after the visitor's page last
+ * asked for the view — an open page asks at least every 30 s, the push
+ * stream's backstop — so a closed tab, a locked phone or another app leaves.
+ */
+export const DEMO2_VISITOR_LAPSE_MS = 2 * 60_000;
 
 /**
  * **The grants a visitor's seat arrives with already accepted** (D7; Q1535):
@@ -89,7 +98,43 @@ export class Demo {
     tOf?: (doc: LoadedDoc, nowMs: number) => number;
     /** How long a visitor's seat outlives its last action (D8); tests shorten it. */
     visitorLapseMs?: number;
+    /** The address this demo wears; `demo` unless stated (DEMO.md §10). */
+    slug?: string;
+    /** The preset under `design/demo/`; PizzaCon's unless stated. */
+    presetFile?: string;
+    /**
+     * **Does reading the page keep a visitor's seat?** (DEMO.md §10): on
+     * `/d/demo2` every view a visitor's page asks for restarts their clock,
+     * so the lapse measures leaving the page rather than going quiet on it.
+     * `/d/demo` keeps D8 as built: only a command restarts it.
+     */
+    touchOnView?: boolean;
+    /**
+     * **Does the QR's `?try=1` seat a phone without the 👋 tap?** (DEMO.md
+     * §10): on `/d/demo2` opening the link is joining.
+     */
+    autoJoin?: boolean;
   }) {}
+
+  /** Where this demo's rows live: `/api/demo`, `/api/demo2`. */
+  get apiBase(): string {
+    return `/api/${this.slug}`;
+  }
+
+  /** Does the QR's link join at once, with no tap? */
+  get autoJoin(): boolean {
+    return this.host.autoJoin === true;
+  }
+
+  /** The address this demo wears. */
+  get slug(): string {
+    return this.host.slug ?? DEMO_SLUG;
+  }
+
+  /** A visitor's page asked for the view: their clock restarts where reading keeps a seat. */
+  seen(member: string, nowMs: number): void {
+    if (this.host.touchOnView === true) this.touch(member, nowMs);
+  }
 
   private tOf(doc: LoadedDoc, nowMs: number): number {
     return this.host.tOf ? this.host.tOf(doc, nowMs) : Math.max(nowMs, lastTOf(doc.cs));
@@ -105,7 +150,7 @@ export class Demo {
     return this.visitors.size;
   }
 
-  /** A visitor acted: their seat's 30 minutes start again. Anybody else: nothing. */
+  /** A visitor acted: their seat's lapse clock starts again. Anybody else: nothing. */
   touch(member: string, nowMs: number): void {
     if (this.visitors.has(member)) this.visitors.set(member, nowMs);
   }
@@ -232,11 +277,11 @@ export class Demo {
     if (!this.host.enabled) return;
     // the registry, not memory (Scaling Stage 2): a persisted document holding
     // the address need not be loaded to hold it
-    const holder = this.host.store.servesSlug(DEMO_SLUG);
+    const holder = this.host.store.servesSlug(this.slug);
     if (holder !== null && this.host.store.byId(holder.id)?.ephemeral !== true) {
       this.state_ = 'slug-held';
       console.error(`[demo] a persisted document (${holder.id}) holds the address ` +
-        `'${DEMO_SLUG}' — the demo document is off`);
+        `'${this.slug}' — the demo document is off`);
       return;
     }
     const r = await this.rebuild(nowMs);
@@ -253,11 +298,11 @@ export class Demo {
    */
   async rebuild(nowMs: number = Date.now()): Promise<{ ok: true } | { ok: false; errors: PresetError[] }> {
     if (this.state_ === 'slug-held') {
-      return { ok: false, errors: [{ line: 0, rule: 'slug', message: `a real document holds '${DEMO_SLUG}'` }] };
+      return { ok: false, errors: [{ line: 0, rule: 'slug', message: `a real document holds '${this.slug}'` }] };
     }
     let src: string;
     try {
-      src = readFileSync(presetPath(this.host.designDir), 'utf8');
+      src = readFileSync(presetPath(this.host.designDir, this.host.presetFile ?? DEMO_PRESET_FILE), 'utf8');
     } catch (e) {
       return this.fail([{ line: 0, rule: 'file', message: (e as Error).message }]);
     }
@@ -272,7 +317,7 @@ export class Demo {
     this.visitors.clear();
     this.heldSeat_ = null;
     try {
-      this.current = await buildDemo(this.host, preset, { nowMs });
+      this.current = await buildDemo(this.host, preset, { nowMs, slug: this.slug });
     } catch (e) {
       this.current = null;
       return this.fail([{ line: 0, rule: 'build', message: (e as Error).message }], true);

@@ -28,7 +28,7 @@ import { raceView, strangerView, withCloseTally } from './views.js';
 import { applyCommand } from './apply-command.js';
 import { cookieSession, expectString, ipOf, json, pathOf, rateLimited, readJson } from './routes.js';
 import type { Route } from './routes.js';
-import { hasDemoKey, isDemoDoc } from './demo-access.js';
+import { demoDoorFlags, demoOf, demoPanelFlags, hasDemoKey, isDemoDoc } from './demo-access.js';
 import { VISITOR_PRE_ACKED } from './demo.js';
 import { facesNamed, notePlace, readingOf } from './presence.js';
 
@@ -83,10 +83,12 @@ export const memberTable: Route[] = [
           json(res, 200, { seq, eseq, devMail: mailer.dev,
             // Ed's demo panel reaches a seatless page too (DEMO.md Stage 2):
             // he may open the demo before sitting anywhere
-            ...(isDemoDoc(ctx, doc) && hasDemoKey(ctx, req, nowMs) ? { demoPanel: true } : {}),
+            ...(isDemoDoc(ctx, doc) && hasDemoKey(ctx, req, nowMs) ? demoPanelFlags(ctx, doc) : {}),
             // the demo's 👋 Try it (DEMO.md Stage 3): a public fact about a
-            // public document, on the demo alone
-            ...(isDemoDoc(ctx, doc) ? { demoJoin: true } : {}),
+            // public document, on the demo alone — and which demo's join row
+            // it posts to, and whether the QR's `?try=1` joins without the tap
+            // (`/d/demo2`, DEMO.md §10)
+            ...(isDemoDoc(ctx, doc) ? demoDoorFlags(ctx, doc) : {}),
             ...strangerView(doc, nowMs, pause.payload(nowMs), session) });
           return true;
         }
@@ -100,6 +102,10 @@ export const memberTable: Route[] = [
       // member read under a constitution that says members only
       const isFounder = memberId === doc.cs.convenorRecord().id;
       if (req.method === 'GET' && seg[3] === 'view') {
+        // **on `/d/demo2` reading keeps a visitor's seat** (DEMO.md §10):
+        // every view the page asks for, the short answer included, restarts
+        // the visitor's two minutes, so the seat lapses once the page has gone
+        if (applicantId === null) demoOf(ctx, doc)?.seen(memberId, nowMs);
         // presence is presence (Q459a): a read refreshes the member's
         // activity clock, at most hourly — the module says whether it
         // recorded anything, and only then is there something to commit
@@ -221,11 +227,11 @@ export const memberTable: Route[] = [
           devMail: mailer.dev,
           // Ed's demo panel (design/DEMO.md Stage 2): the demo document, and
           // a browser holding the demo key's cookie — nowhere else, ever
-          ...(isDemoDoc(ctx, doc) && hasDemoKey(ctx, req, nowMs) ? { demoPanel: true } : {}),
+          ...(isDemoDoc(ctx, doc) && hasDemoKey(ctx, req, nowMs) ? demoPanelFlags(ctx, doc) : {}),
           // a demo visitor's grants arrive accepted (DEMO.md D7; Q1535): the
           // page adds these to what it remembers — a visitor's seat on the
           // demo document, and nowhere else
-          ...(isDemoDoc(ctx, doc) && ctx.demo.isVisitor(memberId)
+          ...(demoOf(ctx, doc)?.isVisitor(memberId) === true
             ? { preAcked: [...VISITOR_PRE_ACKED] } : {}),
           title: doc.cs.titleOf,
           slug: doc.cs.slug,

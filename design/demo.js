@@ -28,7 +28,10 @@
     return Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's ago';
   };
 
-  function draw(d) {
+  function draw(d, base) {
+    // which demo's rows (DEMO.md §10): `/api/demo` or `/api/demo2`
+    const api = d.api || base || '/api/demo';
+    const page = d.page || '/d/demo';
     const old = document.getElementById('demopanel');
     if (old) old.remove();
     const wrap = document.createElement('div');
@@ -54,7 +57,8 @@
       '<select id="demoseat" style="border:1px dashed #b60;font:inherit">' +
         (d.me ? '' : '<option value="" selected>— sit in a seat —</option>') + seats + '</select>' +
       '<button id="demoreset" style="' + BTN + '">↺ Reset</button>' +
-      '<button id="demoqr" style="' + BTN + '">▦ QR</button>' +
+      // `/d/demo2`'s QR is pinned open (DEMO.md §10), so it has no toggle
+      (d.qrPinned ? '' : '<button id="demoqr" style="' + BTN + '">▦ QR</button>') +
       // the bot controls (Stages 4–5): ▶️/⏸️, count, pace, model and the
       // readout with the spend so far, drawn by demo-bots.js into this panel
       '<span id="demobotsrow" style="display:contents"></span>' +
@@ -70,13 +74,19 @@
     };
     if (bots && window.DEMO_BOTS) window.DEMO_BOTS.mount(document.getElementById('demobotsrow'));
     const msg = (s) => { document.getElementById('demomsg').textContent = s; };
-    const joinUrl = d.joinUrl || location.origin + '/d/demo?try=1';
-    document.getElementById('demoqr').onclick = () => qrToggle(joinUrl, msg);
-    if (qrRemembered() && !document.getElementById('demoqrmodal')) qrModal(joinUrl, msg);
+    const joinUrl = d.joinUrl || location.origin + page + '?try=1';
+    if (d.qrPinned) {
+      // **always on, top right** (Ed, 2026-12-02): on the key-holder's screen
+      // for as long as the page is open, with no ✕
+      if (!document.getElementById('demoqrmodal')) qrModal(joinUrl, msg, true);
+    } else {
+      document.getElementById('demoqr').onclick = () => qrToggle(joinUrl, msg);
+      if (qrRemembered() && !document.getElementById('demoqrmodal')) qrModal(joinUrl, msg);
+    }
     document.getElementById('demoseat').onchange = (e) => {
       const member = e.target.value;
       if (!member) return;
-      post('/api/demo/seat', { member }).then((r) => {
+      post(api + '/seat', { member }).then((r) => {
         if (r.ok) location.reload(); else msg(r.body && r.body.error || 'the seat switch failed');
       });
     };
@@ -85,8 +95,8 @@
       if (!window.confirm('Reset the demo to the prepared programme? Everything done in it goes.')) return;
       reset.disabled = true;
       reset.textContent = '…';
-      post('/api/demo/reset', {}).then((r) => {
-        if (r.ok) { location.href = '/d/demo'; return; }
+      post(api + '/reset', {}).then((r) => {
+        if (r.ok) { location.href = page; return; }
         reset.disabled = false;
         reset.textContent = '↺ Reset';
         const errs = (r.body && r.body.errors) || [];
@@ -146,7 +156,7 @@
     if (old) { old.remove(); qrRemember(false); return; }
     qrModal(url, msg);
   }
-  function qrModal(url, msg) {
+  function qrModal(url, msg, pinned) {
     loadQr().then((qrcode) => {
       const old = document.getElementById('demoqrmodal');
       if (old) old.remove();
@@ -154,28 +164,35 @@
       const m = document.createElement('div');
       m.id = 'demoqrmodal';
       m.dataset.url = url;
-      m.style.cssText = 'position:fixed;top:calc(var(--nav-h, 58px) + 10px);left:10px;z-index:1000;' +
+      m.style.cssText = 'position:fixed;top:calc(var(--nav-h, 58px) + 10px);' +
+        (pinned ? 'right:10px;' : 'left:10px;') + 'z-index:1000;' +
         'background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;gap:8px;' +
         'padding:12px;box-sizing:border-box;border:2px solid #000;border-radius:8px;' +
         'box-shadow:0 4px 18px rgba(0,0,0,.18)';
-      m.innerHTML =
+      if (pinned) m.dataset.pinned = '1';
+      m.innerHTML = (pinned ? '' :
         '<button id="demoqrclose" aria-label="Close" style="position:absolute;top:4px;right:4px;' +
           'font:bold 14px/1 system-ui,sans-serif;background:#fff;color:#000;border:1px solid #000;' +
-          'border-radius:4px;width:22px;height:22px;padding:0;cursor:pointer">✕</button>' +
+          'border-radius:4px;width:22px;height:22px;padding:0;cursor:pointer">✕</button>') +
         '<div id="demoqrbox" style="width:min(260px,34vh);height:min(260px,34vh)">' + qrSvg(qrcode, url) + '</div>' +
         '<div id="demoqraddr" style="font:bold 18px/1.15 system-ui,sans-serif;max-width:min(260px,34vh);' +
           'text-align:center;word-break:break-all">' + esc(shown) + '</div>';
       document.body.appendChild(m);
+      if (pinned) return;
       qrRemember(true);
       m.querySelector('#demoqrclose').onclick = () => { m.remove(); qrRemember(false); };
     }, (e) => msg(e.message));
   }
 
-  /** Called by live.js when the view says `demoPanel`; idempotent across polls. */
-  function panel() {
+  /**
+   * Called by live.js when the view says `demoPanel`, with the view's
+   * `demoApi` — which demo's rows (DEMO.md §10); idempotent across polls.
+   */
+  function panel(base) {
     if (document.getElementById('demopanel')) return;
-    fetch('/api/demo/panel').then((r) => (r.ok ? r.json() : null)).then((d) => {
-      if (d && !document.getElementById('demopanel')) draw(d);
+    const api = base || '/api/demo';
+    fetch(api + '/panel').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (d && !document.getElementById('demopanel')) draw(d, api);
     }).catch(() => {});
   }
 

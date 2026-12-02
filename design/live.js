@@ -1294,7 +1294,7 @@ window.LIVE = (function () {
         if (data.devMail) { devInboxButton(); ladderBar(); }
         // Ed's demo panel (design/DEMO.md Stage 2): the host sends the flag on
         // the demo document to a browser holding the demo key, and nowhere else
-        if (data.demoPanel && window.DEMO) window.DEMO.panel();
+        if (data.demoPanel && window.DEMO) window.DEMO.panel(data.demoApi);
         // **There is no login screen** (Q456): a stranger arrives at the three
         // columns like everybody else — the rules, the text's shape, one
         // sentence, and a rail holding the 📧 task
@@ -1306,6 +1306,12 @@ window.LIVE = (function () {
           // the demo's QR code lands on `?try=1` (DEMO.md Stage 3): 👋 opens
           // at once, so a phone that scanned is one tap from a seat
           if (data.demoJoin && new URLSearchParams(location.search).get('try') === '1') S.open = 'strtry';
+          // …and on `/d/demo2` (DEMO.md §10) opening the link is joining: the
+          // page presses 👋 for the visitor, and the card stays as the fallback
+          // should the join be refused
+          if (data.demoJoin && data.demoAutoJoin && S.open === 'strtry' && window.DOOR && window.DOOR.tryJoin) {
+            window.DOOR.tryJoin();
+          }
           render();
           opened();
           api.pushOpen(LIVESLUG);

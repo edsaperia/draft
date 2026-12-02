@@ -332,17 +332,20 @@ await check('the bot outbox is closed to a stranger (Q1310)', async () => {
 // nothing), so a re-run inside the lock still passes.
 await check('the demo panel is closed to a stranger (Q1535)', async () => {
   const panel = await get('/api/demo/panel');
-  const posts = await Promise.all(['/api/demo/reset', '/api/demo/seat', '/api/demo/bots', '/api/demo/heartbeat'].map((p) =>
+  // …and `/d/demo2`'s rows (DEMO.md §10), the same gate
+  const panel2 = await get('/api/demo2/panel');
+  const posts = await Promise.all(['/api/demo/reset', '/api/demo/seat', '/api/demo/bots', '/api/demo/heartbeat',
+    '/api/demo2/reset', '/api/demo2/seat'].map((p) =>
     fetch(base + p, { method: 'POST', redirect: 'manual',
       headers: { 'content-type': 'application/json' }, body: '{}' })));
-  for (const r of [panel, ...posts]) {
+  for (const r of [panel, panel2, ...posts]) {
     expect([401, 403, 404, 429].includes(r.status), `${r.url} answered ${r.status} — the demo panel answered a stranger`);
   }
   const key = await get('/d/demo?demokey=not-the-demo-key');
   expect(!(key.headers.get('set-cookie') ?? '').includes('draft_demo='),
     'a wrong demo key set the demo cookie');
   return panel.status === 404 ? '404 — no DRAFT_DEMO_KEY on this host'
-    : `${panel.status} on the panel · ${posts.map((r) => r.status).join(' · ')} on reset, seat, bots and heartbeat · no cookie for a wrong key`;
+    : `${panel.status} · ${panel2.status} on the two panels · ${posts.map((r) => r.status).join(' · ')} on reset, seat, bots, heartbeat and demo2's reset and seat · no cookie for a wrong key`;
 });
 
 await check('the demo document serves (Q1535)', async () => {
@@ -350,7 +353,11 @@ await check('the demo document serves (Q1535)', async () => {
   expect(r.status === 200, `GET /d/demo answered ${r.status}`);
   const h = await (await get('/healthz')).json();
   expect(h.demo && h.demo.state === 'built', `/healthz demo is ${JSON.stringify(h.demo)}`);
-  return `generation ${h.demo.generation}`;
+  // `/d/demo2` (DEMO.md §10), built beside it
+  const r2 = await get('/d/demo2');
+  expect(r2.status === 200, `GET /d/demo2 answered ${r2.status}`);
+  expect(h.demo2 && h.demo2.state === 'built', `/healthz demo2 is ${JSON.stringify(h.demo2)}`);
+  return `generation ${h.demo.generation} · demo2 generation ${h.demo2.generation}`;
 });
 
 await check('api responses are never cached (finding 10)', async () => {

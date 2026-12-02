@@ -28,6 +28,7 @@ import type { IncomingMessage } from 'node:http';
 import { ipOf, json } from './routes.js';
 import type { Req, RouteContext } from './routes.js';
 import type { LoadedDoc } from './store.js';
+import type { Demo } from './demo.js';
 
 export const DEMO_COOKIE = 'draft_demo';
 /** A year: Ed sets his browser once (DEMO.md §2.5). */
@@ -156,7 +157,40 @@ export function demoRefused(ctx: RouteContext, r: Req): boolean {
   return r.req.method === 'POST' && demoCrossSite(r);
 }
 
-/** Is `doc` the demo's current generation? */
+/** Is `doc` a demo's current generation — `/d/demo`'s or `/d/demo2`'s? */
 export function isDemoDoc(ctx: RouteContext, doc: LoadedDoc): boolean {
-  return doc.ephemeral === true && ctx.demo.doc() === doc;
+  return demoOf(ctx, doc) !== null;
+}
+
+/**
+ * **Which demo `doc` is the current generation of** (DEMO.md §10), or null:
+ * `/d/demo` and `/d/demo2` are two instances of one class, each acting on its
+ * own document alone, so a seat or a view on one never touches the other.
+ */
+export function demoOf(ctx: RouteContext, doc: LoadedDoc): Demo | null {
+  if (doc.ephemeral !== true) return null;
+  if (ctx.demo.doc() === doc) return ctx.demo;
+  if (ctx.demo2.doc() === doc) return ctx.demo2;
+  return null;
+}
+
+/**
+ * **What a key-holder's page is told about the panel** (DEMO.md Stage 2,
+ * §10): that it has one, and which demo's rows it reads — `/d/demo2`'s panel
+ * is `/d/demo`'s without the bots, its QR pinned in the top right.
+ */
+export function demoPanelFlags(ctx: RouteContext, doc: LoadedDoc): Record<string, unknown> {
+  const demo = demoOf(ctx, doc);
+  return demo === null ? {} : { demoPanel: true, demoApi: demo.apiBase };
+}
+
+/**
+ * **What the door is told about joining** (DEMO.md Stage 3, §10): the 👋
+ * card, the row it posts to, and on `/d/demo2` that the QR's `?try=1` joins
+ * without the tap.
+ */
+export function demoDoorFlags(ctx: RouteContext, doc: LoadedDoc): Record<string, unknown> {
+  const demo = demoOf(ctx, doc);
+  if (demo === null) return {};
+  return { demoJoin: true, demoJoinPath: `${demo.apiBase}/join`, ...(demo.autoJoin ? { demoAutoJoin: true } : {}) };
 }

@@ -46,7 +46,9 @@ import { memberTable } from './routes-member.js';
 import { mineTable } from './routes-mine.js';
 import { feedTable } from './routes-feed.js';
 import { surfaceTable } from './routes-surface.js';
-import { Demo } from './demo.js';
+import { DEMO2_VISITOR_LAPSE_MS, Demo } from './demo.js';
+import { DEMO2_SLUG } from './demo-build.js';
+import { DEMO2_PRESET_FILE } from './demo-preset.js';
 import { demoTable } from './routes-demo.js';
 import { demoBotsTable } from './routes-demo-bots.js';
 import { eventsTable, lengthsOf } from './routes-events.js';
@@ -109,6 +111,8 @@ export interface DraftServer {
   outbox: MailOutbox;
   /** The demo document's host half (design/DEMO.md Stage 1). */
   demo: Demo;
+  /** The second demo document, `/d/demo2` (design/DEMO.md §10). */
+  demo2: Demo;
   /** The demo's bots (design/DEMO.md Stage 4): idle until the panel's ▶️. */
   demoBots: DemoBots;
   /** The open push streams (Scaling Stage 4). */
@@ -145,6 +149,10 @@ export interface DraftServerOptions {
   demoModel?: (info: DemoModelInfo) => DemoModel;
   demoTarget?: DemoTarget;
   demoBots?: Pick<DemoBotsDeps, 'lapseMs' | 'runMs' | 'capUsd' | 'paceMs' | 'watchMs' | 'log'>;
+  /** `/d/demo2`'s visitor lapse (DEMO.md §10); tests shorten it. */
+  demo2VisitorLapseMs?: number;
+  /** How often `/d/demo2`'s lapse is checked between ticks; 0 turns the timer off (tests drive `tick`). */
+  demo2LapseEveryMs?: number;
 }
 
 export async function createDraftServer(cfg: ServerConfig,
@@ -289,6 +297,25 @@ export async function createDraftServer(cfg: ServerConfig,
   await demo.boot();
 
   /**
+   * **The second demo document, `/d/demo2`** (design/DEMO.md §10; Ed,
+   * 2026-12-02): the four Top 20 lists, built the same way from its own
+   * preset, with **no bots** — the room's phones alone. Opening the QR's link
+   * joins at once (`autoJoin`), and a visitor's seat lapses two minutes after
+   * their page last asked for the view (`touchOnView`), checked every 15 s.
+   */
+  const demo2 = new Demo({
+    store, designDir: cfg.designDir, enabled: cfg.demo === true,
+    commit: (doc, nowMs) => writes.commit(doc, nowMs),
+    tOf: (doc, nowMs) => writes.tOf(doc, nowMs),
+    slug: DEMO2_SLUG,
+    presetFile: DEMO2_PRESET_FILE,
+    visitorLapseMs: options.demo2VisitorLapseMs ?? DEMO2_VISITOR_LAPSE_MS,
+    touchOnView: true,
+    autoJoin: true,
+  });
+  await demo2.boot();
+
+  /**
    * **The demo's bots** (design/DEMO.md Stages 4–5; Q1535). Idle until the
    * panel's ▶️; they act through `applyCommand` over exactly the slice of the
    * host a member's command reads. Their brain is Claude where the host holds
@@ -351,11 +378,36 @@ export async function createDraftServer(cfg: ServerConfig,
   });
   const ctx: RouteContext = {
     cfg, store, persistence, auth, mailer, outbox, stash, commits, writes, pause,
-    errors, races, snapshots, demoBots, bootedAtMs, httpsOn, demo, events,
+    errors, races, snapshots, demoBots, bootedAtMs, httpsOn, demo, demo2, events,
     designDir: cfg.designDir,
     buildSha: cfg.buildSha,
     surfaceSha: null,
   };
+
+  /**
+   * **`/d/demo2`'s lapse** (DEMO.md §10): a visitor whose page has not asked
+   * for the view in two minutes resigns. On the minute tick like `/d/demo`'s,
+   * and between ticks on its own 15 s timer, so leaving lands near two minutes
+   * rather than anywhere up to three; paused, it waits with the store.
+   */
+  let lapsing2 = false;
+  const lapseDemo2 = async (nowMs: number): Promise<void> => {
+    if (lapsing2 || pause.now(nowMs) !== null) return;
+    lapsing2 = true;
+    try {
+      await demo2.lapseVisitors(nowMs);
+    } catch (e) {
+      noteError('tick', e);
+      console.error('[demo2] the visitor lapse failed:', e);
+    } finally {
+      lapsing2 = false;
+    }
+  };
+  const demo2Every = options.demo2LapseEveryMs ?? 15_000;
+  const demo2Timer = cfg.demo === true && demo2Every > 0
+    ? setInterval(() => { void lapseDemo2(Date.now()); }, demo2Every)
+    : null;
+  demo2Timer?.unref();
 
   /** The minute's other housekeeping rides the same metronome: the rate
    *  limiter's stale buckets, swept before the documents are driven. */
@@ -374,6 +426,7 @@ export async function createDraftServer(cfg: ServerConfig,
         noteError('tick', e);
         console.error('[demo] the visitor lapse failed:', e);
       }
+      await lapseDemo2(nowMs ?? Date.now());
     }
     await writes.tick(nowMs);
     // …and what has gone idle is unloaded (Scaling Stage 2), after the tick
@@ -500,6 +553,8 @@ export async function createDraftServer(cfg: ServerConfig,
     closing ??= (async () => {
       // the bots first: nothing of theirs may start a commit behind the drain
       demoBots.stop('closing');
+      // …and `/d/demo2`'s lapse timer, which commits too
+      if (demo2Timer !== null) clearInterval(demo2Timer);
       // …and every push stream (Scaling Stage 4, the spike's finding 1): an
       // open stream is never idle, so `server.close()` below would wait on it
       // until its race gave up — 3.0–4.4 s of every deploy's drain, measured
@@ -523,5 +578,5 @@ export async function createDraftServer(cfg: ServerConfig,
     return closing;
   };
 
-  return { server, store, auth, mailer, outbox, demo, demoBots, events, snapshots, tick, close };
+  return { server, store, auth, mailer, outbox, demo, demo2, demoBots, events, snapshots, tick, close };
 }
