@@ -104,7 +104,7 @@ export const memberTable: Route[] = [
       if (req.method === 'GET' && seg[3] === 'view') {
         // **on `/d/demo2` reading keeps a visitor's seat** (DEMO.md §10):
         // every view the page asks for, the short answer included, restarts
-        // the visitor's two minutes, so the seat lapses once the page has gone
+        // the visitor's ten minutes, so the seat lapses once the page has gone
         if (applicantId === null) demoOf(ctx, doc)?.seen(memberId, nowMs);
         // presence is presence (Q459a): a read refreshes the member's
         // activity clock, at most hourly — the module says whether it

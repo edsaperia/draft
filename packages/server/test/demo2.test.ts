@@ -104,7 +104,7 @@ describe('/d/demo2 (DEMO.md §10)', () => {
     expect((await view(b, 'demo', cookie)).stranger).toBe(true);
   });
 
-  it('a visitor whose page keeps asking for the view stays; two minutes after the page stops, the seat lapses', async () => {
+  it('a visitor whose page keeps asking for the view stays; ten minutes after the page stops, the seat lapses', async () => {
     const b = await boot();
     const doc = b.draft.store.bySlug('demo2')!;
     const res = await post(b, '/api/demo2/join');
@@ -114,10 +114,10 @@ describe('/d/demo2 (DEMO.md §10)', () => {
     await sleep(1500);
     // the page asks for the view (the push stream's backstop asks every 30 s)
     await view(b, 'demo2', cookie);
-    // two minutes after the join, but not after the view: still a member
+    // the lapse after the join, but not after the view: still a member
     await b.draft.tick(tJoined + DEMO2_VISITOR_LAPSE_MS + 200);
     expect(doc.cs.memberRecords().get(member)!.removed).toBe(false);
-    // two minutes after the last view: gone, and nobody owed the news
+    // the lapse after the last view: gone, and nobody owed the news
     await b.draft.tick(Date.now() + DEMO2_VISITOR_LAPSE_MS + 200);
     expect(doc.cs.memberRecords().get(member)!.removed).toBe(true);
     for (const m of doc.cs.memberRecords().values()) expect(m.departuresOwed.has(member)).toBe(false);
@@ -125,7 +125,10 @@ describe('/d/demo2 (DEMO.md §10)', () => {
     expect((await view(b, 'demo2', cookie)).stranger).toBe(true);
     const again = await (await post(b, '/api/demo2/join', {}, cookie)).json() as { member: string; rejoined: boolean };
     expect(again.rejoined).toBe(false);
-    expect(again.member).not.toBe(member);
+    // the room it left was empty, so it reset (DEMO.md §10): the seat is a new
+    // generation's, whatever its member number
+    expect(b.draft.demo2.status().generation).toBe(2);
+    expect(b.draft.demo2.isVisitor(again.member)).toBe(true);
   });
 
   it('/d/demo keeps D8: reading does not keep a seat, only acting does, for 30 minutes', async () => {
@@ -136,7 +139,7 @@ describe('/d/demo2 (DEMO.md §10)', () => {
     const cookie = cookieOf(res);
     const { member } = await res.json() as { member: string };
     await view(b, 'demo', cookie);
-    // two minutes is nothing on /d/demo
+    // /d/demo2's lapse is nothing on /d/demo
     await b.draft.tick(tJoined + DEMO2_VISITOR_LAPSE_MS + 60_000);
     expect(doc.cs.memberRecords().get(member)!.removed).toBe(false);
     await sleep(1500);
@@ -186,5 +189,48 @@ describe('/d/demo2 (DEMO.md §10)', () => {
     if (!b.draft.demo2.seats().some((s) => s.id === cast1.id)) {
       expect((await post(b, '/api/demo2/seat', { member: cast1.id }, key)).status).toBe(404);
     }
+  });
+
+  it('resets itself once its last visitor has lapsed, and not before; /d/demo never does', async () => {
+    const b = await boot();
+    const firstId = b.draft.store.bySlug('demo2')!.id;
+    const a = await post(b, '/api/demo2/join');
+    const tA = Date.now();
+    await a.json();
+    await sleep(1200);
+    const c = await post(b, '/api/demo2/join');
+    const tC = Date.now();
+    const cookieC = cookieOf(c);
+    await c.json();
+    // the first visitor lapses, the second is still in the room: no reset
+    await b.draft.tick(tA + DEMO2_VISITOR_LAPSE_MS + 200);
+    expect(b.draft.demo2.visitorCount()).toBe(1);
+    expect(b.draft.store.bySlug('demo2')!.id).toBe(firstId);
+    expect(b.draft.demo2.status().generation).toBe(1);
+    // the last one lapses: a fresh generation, at a new id, nobody in it
+    await b.draft.tick(tC + DEMO2_VISITOR_LAPSE_MS + 200);
+    expect(b.draft.demo2.status().generation).toBe(2);
+    expect(b.draft.store.bySlug('demo2')!.id).not.toBe(firstId);
+    expect(b.draft.demo2.visitorCount()).toBe(0);
+    expect((await view(b, 'demo2', cookieC)).stranger).toBe(true);
+    // the key-holder's panel is told to watch for it
+    const key = keyCookie();
+    const p2 = await (await fetch(b.base + '/api/demo2/panel', { headers: { cookie: key } })).json() as Record<string, unknown>;
+    expect(p2.autoReset).toBe(true);
+    const p1 = await (await fetch(b.base + '/api/demo/panel', { headers: { cookie: key } })).json() as Record<string, unknown>;
+    expect(p1.autoReset).toBeUndefined();
+    // /d/demo: its last visitor lapsing leaves the generation standing
+    const d = await post(b, '/api/demo/join');
+    const tD = Date.now();
+    await d.json();
+    await b.draft.tick(tD + VISITOR_LAPSE_MS + 200);
+    expect(b.draft.demo.visitorCount()).toBe(0);
+    expect(b.draft.demo.status().generation).toBe(1);
+  });
+
+  it('a room nobody joined is never reset by the tick', async () => {
+    const b = await boot();
+    await b.draft.tick(Date.now() + DEMO2_VISITOR_LAPSE_MS * 3);
+    expect(b.draft.demo2.status().generation).toBe(1);
   });
 });

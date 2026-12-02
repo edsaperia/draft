@@ -29,11 +29,12 @@ export const VISITOR_LAPSE_MS = 30 * 60_000;
 /**
  * **`/d/demo2`'s visitor lapse** (DEMO.md §10; Ed, 2026-12-02: *people who
  * open the qr should become members immediately but also lapse in 2 mins
- * when they leave the page*): two minutes after the visitor's page last
+ * when they leave the page*, then *the lapse time can go up to 10 minutes*):
+ * ten minutes after the visitor's page last
  * asked for the view — an open page asks at least every 30 s, the push
  * stream's backstop — so a closed tab, a locked phone or another app leaves.
  */
-export const DEMO2_VISITOR_LAPSE_MS = 2 * 60_000;
+export const DEMO2_VISITOR_LAPSE_MS = 10 * 60_000;
 
 /**
  * **The grants a visitor's seat arrives with already accepted** (D7; Q1535):
@@ -114,7 +115,19 @@ export class Demo {
      * §10): on `/d/demo2` opening the link is joining.
      */
     autoJoin?: boolean;
+    /**
+     * **Does the demo reset itself once its last visitor has lapsed?**
+     * (DEMO.md §10; Ed, 2026-12-02: *it should reset once all the visitors
+     * have lapsed*): on `/d/demo2`, the lapse that empties the room rebuilds
+     * the generation from the preset, as ↺ Reset would.
+     */
+    resetWhenEmpty?: boolean;
   }) {}
+
+  /** Does the demo reset itself when its last visitor lapses? */
+  get resetWhenEmpty(): boolean {
+    return this.host.resetWhenEmpty === true;
+  }
 
   /** Where this demo's rows live: `/api/demo`, `/api/demo2`. */
   get apiBase(): string {
@@ -208,9 +221,11 @@ export class Demo {
     const cs = doc.cs;
     const lapseMs = this.host.visitorLapseMs ?? VISITOR_LAPSE_MS;
     const gone: string[] = [];
+    let left = 0;
     for (const [member, last] of [...this.visitors]) {
       if (nowMs - last < lapseMs) continue;
       this.visitors.delete(member);
+      left += 1;
       const rec = cs.memberRecords().get(member);
       if (!rec || rec.removed) continue;
       const t = this.tOf(doc, nowMs);
@@ -228,6 +243,15 @@ export class Demo {
       gone.push(member);
     }
     if (gone.length > 0) await this.host.commit(doc, nowMs);
+    // **the room emptied: a fresh generation** (DEMO.md §10) — only where the
+    // lapse is what emptied it, so a room nobody ever joined is never rebuilt
+    if (this.host.resetWhenEmpty === true && left > 0 && this.visitors.size === 0) {
+      const r = await this.rebuild(nowMs);
+      if (!r.ok) {
+        console.error(`[demo] ${this.slug} did not reset after its last visitor lapsed:\n` +
+          r.errors.map((e) => `  ${e.rule} line ${e.line}: ${e.message}`).join('\n'));
+      }
+    }
     return gone;
   }
 
