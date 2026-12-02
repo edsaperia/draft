@@ -138,6 +138,60 @@ Reason: *Everybody has already seen Shawshank on every other list. Be brave.*
 Proposer: Jules
 State: leaning
 
+### Films, number 6 (contested)
+
+**F4**
+Replaces: `6. Titanic (1997)`
+With: `6. Die Hard (1988)`
+Reason: *Titanic is three hours long and everybody already knows how it ends. Die Hard is also a Christmas film, so it counts twice.*
+Proposer: Lou
+State: contested
+
+### Films, numbers 2 and 3 swapped (fresh)
+
+**F5**
+Place 1 replaces: `2. Speed (1994)`
+With: `2. Mamma Mia! (2008)`
+Place 2 replaces: `3. Mamma Mia! (2008)`
+With: `3. Speed (1994)`
+Reason: *Speed is a bus that cannot slow down. Mamma Mia! is a woman who cannot work out who her father is. Only one of them has a singalong.*
+Proposer: Jules
+State: fresh
+
+### Films, number 14 (leaning)
+
+**F6**
+Replaces: `14. Jumanji (1995)`
+With: `14. Jumanji: Welcome to the Jungle (2017)`
+Reason: *The remake has The Rock playing a nervous teenager. That should not work, and it does.*
+Proposer: Sam
+State: leaning
+
+### Films, number 11 (fresh)
+
+**F7**
+Replaces: `11. Babe (1995)`
+With: `11. Babe: Pig in the City (1998)`
+Reason: *The sequel is darker, stranger and has a chimpanzee in a waistcoat. Babe was the warm-up.*
+Proposer: Kai
+State: fresh
+
+### Films, number 19 (2 rivals, contested)
+
+**F8**
+Replaces: `19. Twister (1996)`
+With: `19. Jaws (1975)`
+Reason: *If we must have a film about nature trying to kill people, have the one that invented the summer blockbuster.*
+Proposer: Tom
+State: contested
+
+**F9**
+Replaces: `19. Twister (1996)`
+With: `19. Twisters (2024)`
+Reason: *Same flying cows, better effects, and the plural makes it twice as good.*
+Proposer: Jules
+State: contested
+
 ### Books, number 2 (contested)
 
 **B1**
@@ -145,6 +199,62 @@ Replaces: `2. The Da Vinci Code — Dan Brown (2003)`
 With: `2. Pride and Prejudice — Jane Austen (1813)`
 Reason: *A list of the best books of all time with Dan Brown at number two is going to get us laughed at.*
 Proposer: Ana
+State: contested
+
+### Books, number 1 (contested)
+
+**B2**
+Replaces: `1. The Very Hungry Caterpillar — Eric Carle (1969)`
+With: `1. Where the Wild Things Are — Maurice Sendak (1963)`
+Reason: *If a picture book is going to be the best book ever written, it should at least have monsters in it.*
+Proposer: Ana
+State: contested
+
+### Books, the vampires swapped (leaning)
+
+**B3**
+Place 1 replaces: `8. Twilight — Stephenie Meyer (2005)`
+With: `8. Dracula — Bram Stoker (1897)`
+Place 2 replaces: `12. Dracula — Bram Stoker (1897)`
+With: `12. Twilight — Stephenie Meyer (2005)`
+Reason: *We already have a perfectly good vampire at twelve. He was here first; give him the better seat.*
+Proposer: Lou
+State: leaning
+
+### Books, number 20 (fresh)
+
+**B4**
+Replaces: `20. War and Peace — Leo Tolstoy (1869)`
+With: `20. War and Peace — Leo Tolstoy (1869), unfinished`
+Reason: *Nobody here has finished it. Let us at least be honest about that.*
+Proposer: Kai
+State: fresh
+
+### Books, number 16 (fresh)
+
+**B5**
+Replaces: `16. The Cat in the Hat — Dr. Seuss (1957)`
+With: `16. Green Eggs and Ham — Dr. Seuss (1960)`
+Reason: *Written on a bet to use only fifty different words. That makes it the most efficient book on the list.*
+Proposer: Sam
+State: fresh
+
+### Books, number 4 (leaning)
+
+**B6**
+Replaces: `4. The Hitchhiker's Guide to the Galaxy — Douglas Adams (1979)`
+With: `42. The Hitchhiker's Guide to the Galaxy — Douglas Adams (1979)`
+Reason: *There is only one correct number for this book, and it is not four.*
+Proposer: Jules
+State: leaning
+
+### Books, number 10 (contested)
+
+**B7**
+Replaces: `10. Treasure Island — Robert Louis Stevenson (1883)`
+With: `10. Moby-Dick — Herman Melville (1851)`
+Reason: *Treasure Island is a fine book about a boat. Moby-Dick is a very long book about a boat, which is what a top-ten book should be.*
+Proposer: Tom
 State: contested
 
 ### Videogames, number 5 (fresh)
@@ -156,6 +266,60 @@ Reason: *Minesweeper was the stressful one. Solitaire is the one everybody actua
 Proposer: Sam
 State: fresh
 
+### Videogames, number 1 (2 rivals, contested)
+
+**V2**
+Replaces: `1. Wii Sports (2006)`
+With: `1. Super Mario Bros. (1985)`
+Reason: *Wii Sports is a game about waving at the television. Mario is the reason anybody owns one.*
+Proposer: Tom
+State: contested
+
+**V3**
+Replaces: `1. Wii Sports (2006)`
+With: `1. Wii Sports (2006), bowling only`
+Reason: *Tennis gave everyone a sore arm and broke one television. Bowling is the masterpiece.*
+Proposer: Jules
+State: contested
+
+### Videogames, number 8 (leaning)
+
+**V4**
+Replaces: `8. Candy Crush Saga (2012)`
+With: `8. Bejeweled (2001)`
+Reason: *Candy Crush is Bejeweled with a sweet tooth and a payment screen.*
+Proposer: Sam
+State: leaning
+
+### Videogames, number 13 (fresh)
+
+**V5**
+Replaces: `13. Snake (1997)`
+With: `13. Snake (1997), on a Nokia 3310`
+Reason: *Snake on anything else is a different game. The phone is the controller, and the controller is indestructible.*
+Proposer: Kai
+State: fresh
+
+### Videogames, numbers 15 and 17 swapped (fresh)
+
+**V6**
+Place 1 replaces: `15. Space Invaders (1978)`
+With: `15. Frogger (1981)`
+Place 2 replaces: `17. Frogger (1981)`
+With: `17. Space Invaders (1978)`
+Reason: *Crossing the road is a skill we all use every day. Shooting aliens, so far, is not.*
+Proposer: Lou
+State: fresh
+
+### Videogames, number 19 (leaning)
+
+**V7**
+Replaces: `19. Doom (1993)`
+With: `19. Doom (1993), on anything with a screen`
+Reason: *It has been made to run on a calculator, a fridge and a pregnancy test. That alone earns it a place.*
+Proposer: Priya
+State: leaning
+
 ### Songs, top and bottom swapped (fresh)
 
 **S1**
@@ -166,6 +330,58 @@ With: `20. Mr. Brightside — The Killers (2003)`
 Reason: *Swap them. Bohemian Rhapsody at twenty is a crime.*
 Proposer: Tom
 State: fresh
+
+### Songs, number 4 (fresh)
+
+**S2**
+Replaces: `4. Never Gonna Give You Up — Rick Astley (1987)`
+With: `4. Never Gonna Let You Down — Rick Astley (1987)`
+Reason: *Same song, more positive framing.*
+Proposer: Jules
+State: fresh
+
+### Songs, number 5 (2 rivals, contested)
+
+**S3**
+Replaces: `5. Macarena — Los del Río (1993)`
+With: `5. Hey Ya! — OutKast (2003)`
+Reason: *If we are keeping a dance everybody does wrong, have the one that tells you to shake it like a Polaroid picture.*
+Proposer: Kai
+State: contested
+
+**S4**
+Replaces: `5. Macarena — Los del Río (1993)`
+With: `5. Cha Cha Slide — DJ Casper (2000)`
+Reason: *The Macarena makes you remember the moves. The Cha Cha Slide tells you them as you go. Accessibility matters.*
+Proposer: Sam
+State: contested
+
+### Songs, number 6 (leaning)
+
+**S5**
+Replaces: `6. Wonderwall — Oasis (1995)`
+With: `6. Wonderwall — Oasis (1995), not on an acoustic guitar at a party`
+Reason: *The song is fine. The person with the guitar is the problem.*
+Proposer: Lou
+State: leaning
+
+### Songs, number 9 (fresh)
+
+**S6**
+Replaces: `9. Sweet Caroline — Neil Diamond (1969)`
+With: `9. Sweet Caroline (bah bah bah) — Neil Diamond (1969)`
+Reason: *Nobody has ever sung this without the brass. The list should be accurate.*
+Proposer: Priya
+State: fresh
+
+### Songs, number 15 (contested)
+
+**S7**
+Replaces: `15. Y.M.C.A. — Village People (1978)`
+With: `15. Waterloo — ABBA (1974)`
+Reason: *ABBA are already at three, but Waterloo won Eurovision. Y.M.C.A. only ever won the dance floor.*
+Proposer: Ana
+State: contested
 <!-- @end -->
 
 ---
