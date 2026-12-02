@@ -70,6 +70,9 @@ function panelOf(ctx: RouteContext, r: Req, spec: DemoRowsSpec): Record<string, 
     // `/d/demo2`'s QR stands in the top right for as long as the page is open
     // (Ed, 2026-12-02), with no ✕ and no ▦ toggle
     ...(spec.bots ? {} : { qrPinned: true }),
+    // it resets itself when its last visitor lapses (DEMO.md §10), so the
+    // key-holder's page watches the generation and sits back down after one
+    ...(demo.resetWhenEmpty ? { autoReset: true } : {}),
     visitors: demo.visitorCount(),
     errors: demo.lastErrors,
     // the bots' readout (Stages 4–5): the same object `GET /api/demo/bots` serves

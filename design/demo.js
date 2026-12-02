@@ -28,6 +28,7 @@
     return Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's ago';
   };
 
+  let watching = false;
   function draw(d, base) {
     // which demo's rows (DEMO.md §10): `/api/demo` or `/api/demo2`
     const api = d.api || base || '/api/demo';
@@ -90,6 +91,23 @@
         if (r.ok) location.reload(); else msg(r.body && r.body.error || 'the seat switch failed');
       });
     };
+    // **a demo that resets itself when its room empties** (`/d/demo2`,
+    // DEMO.md §10): the key-holder's page watches the generation, and when a
+    // new one is built it sits back in the Founder's seat if that is where it
+    // was, then reloads — so the screen in front of the room comes back to the
+    // fresh document, QR and all, rather than to the stranger's door
+    if (d.autoReset && !watching) {
+      watching = true;
+      const wasFounder = !!(d.me && (d.seats || []).some((s) => s.id === d.me && s.founder));
+      setInterval(() => {
+        fetch(api + '/panel').then((r) => (r.ok ? r.json() : null)).then((now) => {
+          if (!now || now.generation === d.generation || now.state !== 'built') return;
+          const founder = (now.seats || []).find((s) => s.founder);
+          const back = wasFounder && founder ? post(api + '/seat', { member: founder.id }) : Promise.resolve();
+          back.then(() => location.replace(page), () => location.replace(page));
+        }).catch(() => {});
+      }, 5000);
+    }
     const reset = document.getElementById('demoreset');
     reset.onclick = () => {
       if (!window.confirm('Reset the demo to the prepared programme? Everything done in it goes.')) return;
