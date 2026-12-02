@@ -104,7 +104,7 @@ describe('/d/demo2 (DEMO.md §10)', () => {
     expect((await view(b, 'demo', cookie)).stranger).toBe(true);
   });
 
-  it('a visitor whose page keeps asking for the view stays; two minutes after the page stops, the seat lapses', async () => {
+  it('a visitor whose page keeps asking for the view stays; ten minutes after the page stops, the seat lapses', async () => {
     const b = await boot();
     const doc = b.draft.store.bySlug('demo2')!;
     const res = await post(b, '/api/demo2/join');
@@ -114,10 +114,10 @@ describe('/d/demo2 (DEMO.md §10)', () => {
     await sleep(1500);
     // the page asks for the view (the push stream's backstop asks every 30 s)
     await view(b, 'demo2', cookie);
-    // two minutes after the join, but not after the view: still a member
+    // the lapse after the join, but not after the view: still a member
     await b.draft.tick(tJoined + DEMO2_VISITOR_LAPSE_MS + 200);
     expect(doc.cs.memberRecords().get(member)!.removed).toBe(false);
-    // two minutes after the last view: gone, and nobody owed the news
+    // the lapse after the last view: gone, and nobody owed the news
     await b.draft.tick(Date.now() + DEMO2_VISITOR_LAPSE_MS + 200);
     expect(doc.cs.memberRecords().get(member)!.removed).toBe(true);
     for (const m of doc.cs.memberRecords().values()) expect(m.departuresOwed.has(member)).toBe(false);
@@ -136,7 +136,7 @@ describe('/d/demo2 (DEMO.md §10)', () => {
     const cookie = cookieOf(res);
     const { member } = await res.json() as { member: string };
     await view(b, 'demo', cookie);
-    // two minutes is nothing on /d/demo
+    // /d/demo2's lapse is nothing on /d/demo
     await b.draft.tick(tJoined + DEMO2_VISITOR_LAPSE_MS + 60_000);
     expect(doc.cs.memberRecords().get(member)!.removed).toBe(false);
     await sleep(1500);

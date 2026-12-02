@@ -29,11 +29,12 @@ export const VISITOR_LAPSE_MS = 30 * 60_000;
 /**
  * **`/d/demo2`'s visitor lapse** (DEMO.md §10; Ed, 2026-12-02: *people who
  * open the qr should become members immediately but also lapse in 2 mins
- * when they leave the page*): two minutes after the visitor's page last
+ * when they leave the page*, then *the lapse time can go up to 10 minutes*):
+ * ten minutes after the visitor's page last
  * asked for the view — an open page asks at least every 30 s, the push
  * stream's backstop — so a closed tab, a locked phone or another app leaves.
  */
-export const DEMO2_VISITOR_LAPSE_MS = 2 * 60_000;
+export const DEMO2_VISITOR_LAPSE_MS = 10 * 60_000;
 
 /**
  * **The grants a visitor's seat arrives with already accepted** (D7; Q1535):

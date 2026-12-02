@@ -425,7 +425,7 @@ State: fresh
 Quiet members: they wrote the history above and do nothing more. There are no bots on `/d/demo2`, so the personas are never read; the parser asks for one on every line.
 
 <!-- @cast -->
-1. **The Host** (founder) — runs the room from the big screen.
+1. **Edward Saperia** (founder) — runs the room from the big screen.
 2. 🎬 **Priya** — loves a sequel and defends the original.
 3. 🎻 **Tom** — wants the list to be serious, and is outvoted.
 4. 🦈 **Jules** — picks the fun option every time.
@@ -449,7 +449,7 @@ rate: {"grant":3,"cap":3,"dripMinutes":2}
 ending: {"endsAtMs":null}
 > ⏰ Closing date — never; the document is reset, not closed.
 lapse: {"afterMs":null}
-> 💤 Lapse — memberships do not lapse. A visitor's seat is the demo's own business: on `/d/demo2` it leaves two minutes after the visitor's page last asked for the view (`design/DEMO.md` §10).
+> 💤 Lapse — memberships do not lapse. A visitor's seat is the demo's own business: on `/d/demo2` it leaves ten minutes after the visitor's page last asked for the view (`design/DEMO.md` §10).
 chamber: {"rung":"public"}
 > 🌍 Visibility — public, so a stranger can read the document from the link before joining.
 authorship: {"rung":"public"}

@@ -300,7 +300,7 @@ export async function createDraftServer(cfg: ServerConfig,
    * **The second demo document, `/d/demo2`** (design/DEMO.md §10; Ed,
    * 2026-12-02): the four Top 20 lists, built the same way from its own
    * preset, with **no bots** — the room's phones alone. Opening the QR's link
-   * joins at once (`autoJoin`), and a visitor's seat lapses two minutes after
+   * joins at once (`autoJoin`), and a visitor's seat lapses ten minutes after
    * their page last asked for the view (`touchOnView`), checked every 15 s.
    */
   const demo2 = new Demo({
@@ -386,8 +386,8 @@ export async function createDraftServer(cfg: ServerConfig,
 
   /**
    * **`/d/demo2`'s lapse** (DEMO.md §10): a visitor whose page has not asked
-   * for the view in two minutes resigns. On the minute tick like `/d/demo`'s,
-   * and between ticks on its own 15 s timer, so leaving lands near two minutes
+   * for the view in ten minutes resigns. On the minute tick like `/d/demo`'s,
+   * and between ticks on its own 15 s timer, so leaving lands near ten minutes
    * rather than anywhere up to three; paused, it waits with the store.
    */
   let lapsing2 = false;

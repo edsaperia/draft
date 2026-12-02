@@ -133,7 +133,7 @@
   }
 
   /** The code as one SVG path, four modules of quiet zone round it. */
-  function qrSvg(qrcode, text) {
+  function qrSvg(qrcode, text, ground) {
     const qr = qrcode(0, 'M');
     qr.addData(text);
     qr.make();
@@ -144,7 +144,7 @@
       for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += 'M' + (c + q) + ' ' + (r + q) + 'h1v1h-1z';
     }
     return '<svg id="demoqrcode" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 2 * q) + ' ' + (n + 2 * q) +
-      '" shape-rendering="crispEdges" style="display:block;width:100%;height:100%;background:#fff" ' +
+      '" shape-rendering="crispEdges" style="display:block;width:100%;height:100%;background:' + (ground || '#fff') + '" ' +
       'role="img" aria-label="QR code for ' + esc(text) + '"><path fill="#000" d="' + d + '"/></svg>';
   }
 
@@ -170,14 +170,33 @@
         'padding:12px;box-sizing:border-box;border:2px solid #000;border-radius:8px;' +
         'box-shadow:0 4px 18px rgba(0,0,0,.18)';
       if (pinned) m.dataset.pinned = '1';
+      // **at the head of the contents rail, the headings pushed down** (Ed,
+      // 2026-12-02: the top-right card covered the open decision's rail entry):
+      // in the rail's own flow, so nothing is covered; where the rail is not
+      // drawn — under 1240px, or a phone's drawer — the corner as before
+      const rail = pinned ? document.querySelector('.layout > nav.toc') : null;
+      const inRail = rail !== null && getComputedStyle(rail).display !== 'none' &&
+        getComputedStyle(rail).position !== 'fixed';
+      if (inRail) {
+        m.dataset.inRail = '1';
+        // **straight onto the desk** (Ed, the same day): no card, no frame —
+        // the light modules and the quiet zone are the desk's own grey
+        // (#EEF0F2, black on it about 18:1, well inside what a camera reads)
+        m.style.cssText = 'position:static;flex:none;width:100%;box-sizing:border-box;margin:0 0 12px;' +
+          'background:transparent;color:#000;display:flex;flex-direction:column;align-items:center;gap:2px;' +
+          'padding:0;border:0';
+      }
+      const side = inRail ? '100%' : 'min(260px,34vh)';
       m.innerHTML = (pinned ? '' :
         '<button id="demoqrclose" aria-label="Close" style="position:absolute;top:4px;right:4px;' +
           'font:bold 14px/1 system-ui,sans-serif;background:#fff;color:#000;border:1px solid #000;' +
           'border-radius:4px;width:22px;height:22px;padding:0;cursor:pointer">✕</button>') +
-        '<div id="demoqrbox" style="width:min(260px,34vh);height:min(260px,34vh)">' + qrSvg(qrcode, url) + '</div>' +
-        '<div id="demoqraddr" style="font:bold 18px/1.15 system-ui,sans-serif;max-width:min(260px,34vh);' +
-          'text-align:center;word-break:break-all">' + esc(shown) + '</div>';
-      document.body.appendChild(m);
+        '<div id="demoqrbox" style="width:' + side + ';' + (inRail ? 'aspect-ratio:1' : 'height:' + side) + '">' +
+          qrSvg(qrcode, url, inRail ? 'transparent' : '#fff') + '</div>' +
+        '<div id="demoqraddr" style="font:bold ' + (inRail ? '15px' : '18px') + '/1.15 system-ui,sans-serif;' +
+          'max-width:' + side + ';text-align:center;word-break:break-all">' + esc(shown) + '</div>';
+      if (inRail) rail.insertBefore(m, rail.firstChild);
+      else document.body.appendChild(m);
       if (pinned) return;
       qrRemember(true);
       m.querySelector('#demoqrclose').onclick = () => { m.remove(); qrRemember(false); };
