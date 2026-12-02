@@ -409,13 +409,9 @@ Rival proposer: Ana
 
 ## 4. Insertions
 
+None. Priya's house rule under the introduction (*No ties, no honourable mentions, and nothing released this year.*) was taken out on Ed's word (2026-12-02): it was the first proposal a visitor met, before any list, and a confusing one to meet first.
+
 <!-- @insertions -->
-**Insertion 1** — a house rule under the introduction
-After: `The definitive top 20 films, books, videogames and songs of all time, best first, settled once and for all by everybody here.`
-With: `No ties, no honourable mentions, and nothing released this year.`
-Reason: *Every list like this collapses into "and also these twelve". Twenty means twenty.*
-Proposer: Priya
-State: fresh
 <!-- @end -->
 
 ---
