@@ -2154,6 +2154,16 @@
   function drawWires() {
     if (!wiresEl) return;
     while (wiresEl.firstChild) wiresEl.removeChild(wiresEl.firstChild);
+    // **drawn in viewport space, placed in page space** (system.css `#wires`):
+    // the layer's origin sits at the scroll position the cable was measured
+    // at, so the browser's own scrolling carries it with the page until the
+    // next draw re-measures — no frame where the page has moved and it has not
+    wiresEl.style.transform = 'translate(' + scrollX + 'px, ' + scrollY + 'px)';
+    // …and no taller than the content below that point, measured on the page's
+    // own column rather than the document, which this layer is part of
+    const pageEl = document.querySelector('.layout');
+    const foot = pageEl ? pageEl.getBoundingClientRect().bottom : innerHeight;
+    wiresEl.style.height = Math.max(0, Math.min(innerHeight, Math.ceil(foot))) + 'px';
     // A wire from a dock at the foot of the window to a clause anywhere on
     // the page says nothing (MOBILE.md §1.3): narrow draws none.
     if (NARROW()) return;
@@ -2301,7 +2311,9 @@
         }
         merged.push(cur);
       }
-      let d = 'M0 0H' + innerWidth + 'V' + innerHeight + 'H0Z';
+      // a window's height beyond each edge: the layer scrolls with the page
+      // between draws, and the shadow must not be cut where the window was
+      let d = 'M' + -innerWidth + ' ' + -innerHeight + 'H' + 2 * innerWidth + 'V' + 2 * innerHeight + 'H' + -innerWidth + 'Z';
       for (const r of merged) {
         d += 'M' + r.left + ' ' + r.top + 'H' + r.right + 'V' + r.bottom + 'H' + r.left + 'Z';
       }

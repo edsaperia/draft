@@ -3430,7 +3430,18 @@
   /* NARROW_Q */
   @media (max-width: 900px) { .reading { display: none; } }
 
-  #wires { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+  /* **The cables ride the page, not the window** (Ed, 2026-12-02: *when you
+     scroll up and down the page cables can be a bit "jerky", not moving
+     smoothly like other page elements*). A fixed layer redrawn on the frame
+     after each scroll lagged the page by that frame — the browser scrolls the
+     clauses, tabs and rail entries itself, off the main thread — and a fast
+     flick showed a cable parted from its card. The layer is now an absolute
+     point at the page's origin, moved to the scroll position at every draw
+     (`drawWires`), so between draws it scrolls with everything else. It is
+     the window's size, cut at the foot of the page's own content at every draw
+     (Chrome paints nothing of a 0 × 0 SVG's overflow), so it never makes the
+     page scroll further than its content does. */
+  #wires { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; pointer-events: none; z-index: 30; }
   #wires path { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
   #wires .cap { stroke: none; }
   /* the cable follows its card's wash, over the same 700ms (Ed, 2026-08-17) */
