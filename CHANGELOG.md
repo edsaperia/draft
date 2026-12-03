@@ -6,6 +6,32 @@ docs.vote has been live, in alpha, since 2026-08-20. This file runs newest first
 
 ---
 
+## 2026-12-02: clearer proposals in the second demo
+
+### Changed
+- Every open proposal on docs.vote/d/demo2 now puts a different title in its line, so what a proposal changes is clear at a glance. Proposals that changed only a number or a word or two inside the same title have been replaced, and the proposal that sat above the first list has gone.
+
+### For contributors
+- A push that changes only a demo preset now deploys in full. The deploy treated every path under `design/` as either a page file or a document, so preset edits (`design/demo/*.md`, which the host reads from its own disk at boot and at every reset) merged green and never reached the host. `design/demo/` is `HOST_INPUT_ERE` in ci.yml, asserted by `surface.test.ts` (#244, #245).
+
+## 2026-12-02: cables that keep up with the page
+
+### Fixed
+- The cable from an open card to its passage now scrolls with the page. It used to trail a moment behind on a fast scroll, and could briefly come apart from its card.
+
+### For contributors
+- `#wires` sits in page space, moved to the scroll position at each draw and cut at the foot of the content, instead of being fixed to the window and redrawn after the browser had already scrolled (#243).
+
+## 2026-12-02: a second demo document, with no bots
+
+### New
+- **docs.vote/d/demo2** is a second demo document: the top 20 films, books, videogames and songs of all time, with proposals already open on every list. It has no bots, so everybody in it is a person in the room.
+- Opening the demo's QR code makes you a member straight away, with no button to press. Your seat lasts while the page is open, and ends ten minutes after you leave it; coming back gives you a new seat.
+- When the last visitor has left, the demo starts again from the beginning, ready for the next room.
+
+### For contributors
+- `/d/demo2` is a second instance of the demo host, built from `design/demo/top-20s.md` at boot and memory-only like `/d/demo`, with its own rows under `/api/demo2/*` (DEMO.md §10; #241, #242). It resets itself when its last visitor lapses, and the key-holder's panel re-seats the Founder after a reset. `demo-check` checks both presets; `/healthz` and `verify-deploy` report `demo2`. `/d/demo` is unchanged.
+
 ## 2026-10-30: hold an address while its proposal is open
 
 ### Fixed
