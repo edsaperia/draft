@@ -4275,10 +4275,18 @@ if (caret) {
     // carry `ctx.buildSha`); here, closing a page in the middle of that loop
     // sometimes never returned, and CI cut the journey off at 30 minutes
     // between *build reload* and *build hand*. So a page the fake has run on
-    // is taken off the route and parked on about:blank before it is closed.
+    // is taken off the route first — its next boot then reads one build on
+    // both — and closed only once it has gone 2.5 s without a navigation.
+    // Parking it on about:blank instead raced the loop: the page's own reload
+    // interrupted the goto, and the close hung all the same.
     const quiet = async (p) => {
       await p.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
-      await p.goto('about:blank', { timeout: 10_000 }).catch(() => {});
+      let last = Date.now();
+      const on = (f) => { if (f === p.mainFrame()) last = Date.now(); };
+      p.on('framenavigated', on);
+      const t0 = Date.now();
+      while (Date.now() - last < 2500 && Date.now() - t0 < 20_000) await p.waitForTimeout(250);
+      p.off('framenavigated', on);
     };
     let navs = 0;
     const onNav = (f) => { if (f === page.mainFrame()) navs++; };
