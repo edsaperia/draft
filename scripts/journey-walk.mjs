@@ -4266,6 +4266,28 @@ if (caret) {
         } catch { await route.fallback(); }
       });
     };
+    // **A faked build is half a build** (2026-12-03): the route moves
+    // `x-build` on views alone, while the page also reads the build off its
+    // push stream's `hello`, which says the real one. A page that boots
+    // under the fake therefore takes the fake from its boot's view, meets
+    // the real build a moment later on the stream, and reloads — every boot,
+    // five to nine times in four seconds. Production cannot do this (both
+    // carry `ctx.buildSha`); here, closing a page in the middle of that loop
+    // sometimes never returned, and CI cut the journey off at 30 minutes
+    // between *build reload* and *build hand*. So a page the fake has run on
+    // is taken off the route first — its next boot then reads one build on
+    // both — and closed only once it has gone 2.5 s without a navigation.
+    // Parking it on about:blank instead raced the loop: the page's own reload
+    // interrupted the goto, and the close hung all the same.
+    const quiet = async (p) => {
+      await p.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
+      let last = Date.now();
+      const on = (f) => { if (f === p.mainFrame()) last = Date.now(); };
+      p.on('framenavigated', on);
+      const t0 = Date.now();
+      while (Date.now() - last < 2500 && Date.now() - t0 < 20_000) await p.waitForTimeout(250);
+      p.off('framenavigated', on);
+    };
     let navs = 0;
     const onNav = (f) => { if (f === page.mainFrame()) navs++; };
     page.on('framenavigated', onNav);
@@ -4320,7 +4342,7 @@ if (caret) {
         n = 0;                          // the load itself is a navigation
         for (let i = 0; i < 20 && !n; i++) await p2.waitForTimeout(500);
         return n;
-      } finally { await p2.close(); await ctxB.close(); }
+      } finally { await quiet(p2); await p2.close(); await ctxB.close(); }
     })();
     say('build reload· ' + (clean > 0
       ? 'a second page with nothing unsent takes the same change within a poll'
@@ -4437,7 +4459,7 @@ if (caret) {
         await p3.evaluate(() => { const a = document.querySelector('.setupcard .chipcol .achip'); if (a) a.click(); });
         for (let i = 0; i < 20 && !n; i++) await p3.waitForTimeout(500);
         return { used, moved, stayed, then: n };
-      } finally { await p3.close(); await ctxC.close(); }
+      } finally { await quiet(p3); await p3.close(); await ctxC.close(); }
     })();
     const handOk = !hand.why && hand.stayed && hand.then > 0;
     say('build hand · ' + (handOk
