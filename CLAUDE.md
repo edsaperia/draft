@@ -4,6 +4,8 @@ A group drafting engine: patches race, blind pairwise judgments rank them, the w
 
 Design reasoning — why a thing is the way it is, what it replaced, what was tried and rejected — lives in `design/DECISIONS.md`. This file is the operative reference: names, rules, and constraints that would bite if broken.
 
+When this file describes the code differently from how it is, follow the code, say so, and fix this file in the same PR; when it is hard to tell which is right, ask Ed (a builder through its coordinator). Rules about how we work still win: see dev-ops AGENTS.md.
+
 ## Documents
 
 Rule files hold rules; `design/DECISIONS.md` holds their history. Where two disagree, the rule file wins over this one, and SPEC wins over everything.

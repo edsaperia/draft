@@ -6,6 +6,17 @@ docs.vote has been live, in alpha, since 2026-08-20. This file runs newest first
 
 ---
 
+## 2026-12-14: housekeeping from dev-ops
+
+### For contributors
+- The \`page-contract\` mod is gone from \`.claude/skills/\`, along with the lint ignore for its type files. Dev-ops retired Ed's questions page and deleted the mod (dev-ops PR #153), and #229, which would have updated draft's copy, was closed unmerged.
+- CLAUDE.md now says that when it describes the code differently from how the code is, the code wins: say so and fix the file in the same PR, and ask Ed when it is hard to tell which is right (dev-ops PR #156, #249). Nothing a member sees changes.
+
+## 2026-12-04: a walk that no longer hangs
+
+### For contributors
+- The journey walk was cut off at CI's 30-minute limit twice. The cause was in the walk, not the product: it faked the build on view answers but not on the push stream, so a page booted under the fake reloaded 5–9 times in 4 s, and closing it mid-loop sometimes never returned. Production can't reach this, because both carry the same build. The walk now takes the fake off and closes the page only once it has settled. It was looped 180 times locally without a hang (#247).
+
 ## 2026-12-02: clearer proposals in the second demo
 
 ### Changed
